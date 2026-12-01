@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/langmail/caldav-mcp/compare/v1.0.0...v1.0.1) (2026-12-01)
+
+### Bug Fixes
+
+* **release:** publish the snake_case tool rename as 1.0.1 ([#222](https://github.com/langmail/caldav-mcp/issues/222)) ([d883130](https://github.com/langmail/caldav-mcp/commit/d88313037d346c549465a399c9081b9dda5d3562)), closes [#221](https://github.com/langmail/caldav-mcp/issues/221)
+
 # [1.0.0](https://github.com/langmail/caldav-mcp/compare/v0.15.0...v1.0.0) (2026-12-01)
 
 ### Features
