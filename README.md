@@ -1,21 +1,78 @@
-# caldav-mcp
+<!-- biome-ignore format: Biome splits a long srcset over several lines, and GitHub then drops it -->
+<p align="center">
+  <a href="https://langmail.me/?ref=caldav-mcp">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/langmail/.github/main/assets/wordmark-dark.svg">
+      <img alt="Langmail" src="https://raw.githubusercontent.com/langmail/.github/main/assets/wordmark-light.svg" width="120">
+    </picture>
+  </a>
+</p>
 
-<div align="center">
+<h1 align="center">caldav-mcp</h1>
 
-🗓️ A CalDAV Model Context Protocol (MCP) server to expose calendar operations as tools for AI assistants.
+<p align="center">
+	<b
+		>An MCP server that gives your AI agent the events and tasks of any CalDAV
+		calendar.</b
+	><br>
+	Your agent lists, creates, updates and deletes events and tasks in one CalDAV
+	account or several. It runs over stdio or Streamable HTTP and works with
+	CalDAV servers such as Nextcloud, Radicale and iCloud (events only).
+</p>
 
-[![Release](https://github.com/langmail/caldav-mcp/actions/workflows/release.yml/badge.svg)](https://github.com/langmail/caldav-mcp/actions/workflows/release.yml)
-[![npm version](https://badge.fury.io/js/caldav-mcp.svg)](https://www.npmjs.com/package/caldav-mcp)
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
-[![code style: biome](https://img.shields.io/badge/code_style-biome-60a5fa.svg?style=flat-square&logo=biome)](https://biomejs.dev)
-[![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-purple.svg)](https://modelcontextprotocol.io)
-[![semantic-release: angular](https://img.shields.io/badge/semantic--release-angular-e10079?logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+<p align="center">
+	<a href="https://www.npmjs.com/package/caldav-mcp"
+		><img
+			alt="npm"
+			src="https://img.shields.io/npm/v/caldav-mcp?style=flat-square"
+		></a
+	>
+	<a href="https://github.com/langmail/caldav-mcp/actions/workflows/release.yml"
+		><img
+			alt="CI"
+			src="https://img.shields.io/github/actions/workflow/status/langmail/caldav-mcp/release.yml?branch=main&style=flat-square&label=CI"
+		></a
+	>
+	<a href="https://github.com/langmail/caldav-mcp#license"
+		><img
+			alt="License"
+			src="https://img.shields.io/npm/l/caldav-mcp?style=flat-square"
+		></a
+	>
+</p>
 
-Maintained by the team behind Langmail. Want mail, calendar and contacts for your agent over one hosted MCP, with OAuth and nothing to run? → [langmail.me](https://langmail.me/?ref=caldav-mcp)
+<p align="center">
+	<a href="https://discord.gg/CabhN3xuyk"
+		><img
+			alt="Join us on Discord"
+			src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"
+			height="40"
+		></a
+	>
+</p>
 
-Using caldav-mcp? [Tell us how in three minutes](https://tally.so/r/GepQM2?source=readme).
+<p align="center">
+	<a href="#setup">Setup</a> ·
+	<a href="#available-tools">Tools</a> ·
+	<a href="#docker">Docker</a> ·
+	<a href="https://langmail.me/?ref=caldav-mcp">Hosted version</a>
+</p>
 
-</div>
+```json
+{
+	"mcpServers": {
+		"calendar": {
+			"command": "npx",
+			"args": ["caldav-mcp"],
+			"env": {
+				"CALDAV_BASE_URL": "<CalDAV server URL>",
+				"CALDAV_USERNAME": "<CalDAV username>",
+				"CALDAV_PASSWORD": "<CalDAV password>"
+			}
+		}
+	}
+}
+```
 
 ## ✨ Features
 
@@ -32,24 +89,7 @@ Using caldav-mcp? [Tell us how in three minutes](https://tally.so/r/GepQM2?sourc
 
 ## Setup
 
-```
-{
-  "mcpServers": {
-    ...,
-    "calendar": {
-      "command": "npx",
-      "args": [
-        "caldav-mcp"
-      ],
-      "env": {
-        "CALDAV_BASE_URL": "<CalDAV server URL>",
-        "CALDAV_USERNAME": "<CalDAV username>",
-        "CALDAV_PASSWORD": "<CalDAV password>"
-      }
-    }
-  }
-}
-```
+Add the `mcpServers` entry at the top of this page to your MCP client's config, with your CalDAV server's URL and credentials. It starts the server with `npx` over stdio.
 
 ### Several accounts
 
@@ -100,7 +140,7 @@ node dist/index.js
 
 The server supports two transports, selected at startup:
 
-- **stdio** (default): JSON-RPC over stdin/stdout, suitable for the standard MCP client configuration shown in [Setup](#setup).
+- **stdio** (default): JSON-RPC over stdin/stdout, suitable for the standard MCP client configuration shown at the top of this page.
 
   ```bash
   npx caldav-mcp
@@ -339,6 +379,10 @@ Returns:
 
 - Confirmation message when the todo is successfully deleted
 <!-- TOOLS:END -->
+
+## Feedback
+
+Using caldav-mcp? [Tell us how in three minutes](https://tally.so/r/GepQM2?source=readme).
 
 ## License
 

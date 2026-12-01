@@ -1,7 +1,7 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "io.github.langmail/caldav-mcp",
-	"description": "CalDAV calendar operations (list, create, update, delete events) as MCP tools.",
+	"description": "An MCP server that gives your AI agent the events and tasks of any CalDAV calendar.",
 	"repository": {
 		"url": "https://github.com/langmail/caldav-mcp",
 		"source": "github"

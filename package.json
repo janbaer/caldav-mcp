@@ -1,7 +1,7 @@
 {
 	"name": "caldav-mcp",
 	"version": "0.15.0",
-	"description": "A CalDAV client using Model Context Protocol (MCP) to expose calendar operations as tools for AI assistants.",
+	"description": "An MCP server that gives your AI agent the events and tasks of any CalDAV calendar.",
 	"homepage": "https://github.com/langmail/caldav-mcp#readme",
 	"bugs": {
 		"url": "https://github.com/langmail/caldav-mcp/issues"
