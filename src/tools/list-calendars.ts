@@ -5,7 +5,7 @@ export const listCalendarsDefinition = {
 	description:
 		"List all calendars returning both name and absolute URL. Pass a calendar's `url` unchanged as `calendarUrl` to the other tools.",
 	inputSchema: {},
-	name: "list-calendars",
+	name: "list_calendars",
 	returns:
 		"List of all available calendars. When the server has several CalDAV accounts configured, each calendar also has `account`, the name of the account it belongs to, and an account that could not be reached is named in a second text item",
 } as const;

@@ -34,7 +34,7 @@ function register(baseUrl: string, urls: string[]) {
 		server as unknown as McpServer
 	);
 	if (!handler) {
-		throw new Error("list-calendars was not registered");
+		throw new Error("list_calendars was not registered");
 	}
 	const registered = handler;
 	const call = async () => {

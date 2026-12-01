@@ -64,7 +64,7 @@ describe("index --http end to end", () => {
 		const { tools } = await client.listTools();
 		const result = (await client.callTool({
 			arguments: {},
-			name: "list-calendars",
+			name: "list_calendars",
 		})) as { content: { text: string }[] };
 		await client.close();
 		signalHandlers.get("SIGTERM")?.();

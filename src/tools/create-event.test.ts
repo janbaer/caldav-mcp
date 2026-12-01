@@ -34,7 +34,7 @@ function makeServer() {
 	const originalRegisterTool = server.registerTool.bind(server);
 	server.registerTool = vi.fn(
 		(name: string, config: unknown, handler: ToolHandler) => {
-			if (name === "create-event") {
+			if (name === "create_event") {
 				toolHandler = handler;
 			}
 			return originalRegisterTool(name, config, handler);

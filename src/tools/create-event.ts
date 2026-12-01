@@ -64,7 +64,7 @@ export const createEventDefinition = {
 			.describe("Mark the event as free (true) or busy (false)"),
 		wholeDay: z.boolean().optional().describe("Create as a whole-day event"),
 	},
-	name: "create-event",
+	name: "create_event",
 	returns: "The unique ID of the created event",
 } as const;
 

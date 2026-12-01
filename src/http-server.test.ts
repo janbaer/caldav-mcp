@@ -151,13 +151,13 @@ describe("startHttpServer with a token", () => {
 	});
 	afterAll(() => stop(server));
 
-	it("lists tools and calls list-calendars over HTTP", async () => {
+	it("lists tools and calls list_calendars over HTTP", async () => {
 		const client = await connect(port);
 
 		const { tools } = await client.listTools();
 		const result = (await client.callTool({
 			arguments: {},
-			name: "list-calendars",
+			name: "list_calendars",
 		})) as { content: { text: string }[] };
 
 		expect(tools).toHaveLength(10);
@@ -188,7 +188,7 @@ describe("startHttpServer with a token", () => {
 					end: "2030-01-02T00:00:00Z",
 					start: "2030-01-01T00:00:00Z",
 				},
-				name: "list-events",
+				name: "list_events",
 			}) as Promise<{ content: { text: string }[] }>;
 
 		const [slow, fast] = await Promise.all([

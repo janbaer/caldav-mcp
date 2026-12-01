@@ -41,7 +41,7 @@ describe("registerListEvents", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "list-events") {
+				if (name === "list_events") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -97,7 +97,7 @@ describe("registerListEvents", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "list-events") {
+				if (name === "list_events") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -149,7 +149,7 @@ describe("registerListEvents", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "list-events") {
+				if (name === "list_events") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -202,7 +202,7 @@ describe("registerListEvents", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "list-events") {
+				if (name === "list_events") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -261,7 +261,7 @@ describe("registerListEvents", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "list-events") {
+				if (name === "list_events") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);

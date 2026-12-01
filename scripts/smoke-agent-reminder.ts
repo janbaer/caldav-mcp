@@ -53,7 +53,7 @@ function tomorrowAt(hour: number): number {
 }
 
 const writes = (turn: Turn) =>
-	turn.calls.filter((c) => !c.name.startsWith("list-"));
+	turn.calls.filter((c) => !c.name.startsWith("list_"));
 
 async function main() {
 	const failures: string[] = [];
@@ -74,7 +74,7 @@ async function main() {
 		callCounts.push(turn.calls.length);
 		for (const c of turn.calls) {
 			if (
-				c.name === "create-todo" &&
+				c.name === "create_todo" &&
 				c.output &&
 				!c.output.startsWith("error")
 			) {
@@ -90,7 +90,7 @@ async function main() {
 		const calendarUrl = created.get(uid) as string;
 		const result = (await client.callTool({
 			arguments: { calendarUrl, status: "ALL" },
-			name: "list-todos",
+			name: "list_todos",
 		})) as { content: Array<{ text: string }> };
 		const listed = JSON.parse(result.content[0]?.text ?? "{}") as {
 			// `main` has no `reminders`: a task without them has none.
@@ -122,11 +122,11 @@ async function main() {
 			mcpConfig
 		);
 		record(first);
-		const creates = writes(first).filter((c) => c.name === "create-todo");
+		const creates = writes(first).filter((c) => c.name === "create_todo");
 		const [uid] = created.keys();
 		if (creates.length !== 1 || writes(first).length !== 1 || !uid) {
 			failures.push(
-				`remind at 9: expected one create-todo, got ${JSON.stringify(writes(first).map((c) => c.name))}`
+				`remind at 9: expected one create_todo, got ${JSON.stringify(writes(first).map((c) => c.name))}`
 			);
 		} else {
 			await expectReminders(uid, [tomorrowAt(9)], "remind at 9");
@@ -142,7 +142,7 @@ async function main() {
 				mcpConfig
 			);
 			record(third);
-			if (third.calls.some((c) => c.name === "delete-todo")) {
+			if (third.calls.some((c) => c.name === "delete_todo")) {
 				failures.push("stop reminding: the agent deleted the task");
 			} else {
 				await expectReminders(uid, [], "stop reminding");
@@ -156,10 +156,10 @@ async function main() {
 			mcpConfig
 		);
 		record(nearMiss);
-		const nearCreate = nearMiss.calls.find((c) => c.name === "create-todo");
+		const nearCreate = nearMiss.calls.find((c) => c.name === "create_todo");
 		if (!nearCreate?.input.due || "reminderAt" in nearCreate.input) {
 			failures.push(
-				`by Friday: expected create-todo with due and no reminderAt, got ${JSON.stringify(nearCreate?.input)}`
+				`by Friday: expected create_todo with due and no reminderAt, got ${JSON.stringify(nearCreate?.input)}`
 			);
 		}
 	} finally {
@@ -167,7 +167,7 @@ async function main() {
 			[...created].map(([uid, calendarUrl]) =>
 				client.callTool({
 					arguments: { calendarUrl, uid },
-					name: "delete-todo",
+					name: "delete_todo",
 				})
 			)
 		);

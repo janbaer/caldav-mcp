@@ -159,7 +159,7 @@ describe("Accounts with several accounts", () => {
 		await expect(
 			accounts.forCalendar("https://other.example.net/dav/cal/")
 		).rejects.toThrow(
-			"No configured account has a calendar at https://other.example.net/dav/cal/. Call list-calendars and pass a calendar's url unchanged."
+			"No configured account has a calendar at https://other.example.net/dav/cal/. Call list_calendars and pass a calendar's url unchanged."
 		);
 	});
 });

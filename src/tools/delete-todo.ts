@@ -15,9 +15,9 @@ export const deleteTodoDefinition = {
 		calendarUrl: z.string(),
 		uid: z
 			.string()
-			.describe("Unique identifier of the todo to delete (from list-todos)"),
+			.describe("Unique identifier of the todo to delete (from list_todos)"),
 	},
-	name: "delete-todo",
+	name: "delete_todo",
 	returns: "Confirmation message when the todo is successfully deleted",
 } as const;
 
@@ -33,9 +33,9 @@ export function registerDeleteTodo(accounts: Accounts, server: McpServer) {
 			const { calendarUrl, client } = await accounts.forCalendar(
 				args.calendarUrl
 			);
-			// Map a missing object onto the same friendly message complete-todo and
-			// update-todo raise, so all three todo tools report a missing task the
-			// same way. (delete-event still surfaces the raw transport error; the
+			// Map a missing object onto the same friendly message complete_todo and
+			// update_todo raise, so all three todo tools report a missing task the
+			// same way. (delete_event still surfaces the raw transport error; the
 			// event family is left as-is.) Non-404 failures propagate untouched.
 			let etag: string;
 			try {

@@ -15,10 +15,10 @@ export const deleteEventDefinition = {
 		uid: z
 			.string()
 			.describe(
-				"Unique identifier of the event to delete (obtained from list-events)"
+				"Unique identifier of the event to delete (obtained from list_events)"
 			),
 	},
-	name: "delete-event",
+	name: "delete_event",
 	returns: "Confirmation message when the event is successfully deleted",
 } as const;
 

@@ -12,7 +12,7 @@ import { registerListTodos } from "./list-todos.js";
 import { registerUpdateEvent } from "./update-event.js";
 import { registerUpdateTodo } from "./update-todo.js";
 
-// list-calendars hands out absolute URLs while older callers may still hold
+// list_calendars hands out absolute URLs while older callers may still hold
 // server-relative ones. Every tool must make the same ts-caldav calls for both
 // forms: ts-caldav writes object hrefs into calendar-multiget bodies verbatim,
 // and not every server accepts absolute URLs there.
@@ -28,15 +28,15 @@ const start = "2026-01-01T10:00:00Z";
 const end = "2026-01-01T11:00:00Z";
 
 const tools: [string, Register, Record<string, unknown>][] = [
-	["create-event", registerCreateEvent, { end, start, summary: "s" }],
-	["list-events", registerListEvents, { end, start }],
-	["update-event", registerUpdateEvent, { summary: "s2", uid: "u1" }],
-	["delete-event", registerDeleteEvent, { uid: "u1" }],
-	["create-todo", registerCreateTodo, { summary: "s" }],
-	["list-todos", registerListTodos, {}],
-	["update-todo", registerUpdateTodo, { summary: "s2", uid: "u1" }],
-	["complete-todo", registerCompleteTodo, { uid: "u1" }],
-	["delete-todo", registerDeleteTodo, { uid: "u1" }],
+	["create_event", registerCreateEvent, { end, start, summary: "s" }],
+	["list_events", registerListEvents, { end, start }],
+	["update_event", registerUpdateEvent, { summary: "s2", uid: "u1" }],
+	["delete_event", registerDeleteEvent, { uid: "u1" }],
+	["create_todo", registerCreateTodo, { summary: "s" }],
+	["list_todos", registerListTodos, {}],
+	["update_todo", registerUpdateTodo, { summary: "s2", uid: "u1" }],
+	["complete_todo", registerCompleteTodo, { uid: "u1" }],
+	["delete_todo", registerDeleteTodo, { uid: "u1" }],
 ];
 
 function mockClient() {

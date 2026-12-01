@@ -56,9 +56,9 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) for automate
 
 ```
 feat: add support for recurring events
-fix: handle HTTP 204 in delete-event
+fix: handle HTTP 204 in delete_event
 docs: update AGENTS.md with new scripts
-test: add tests for create-event tool
+test: add tests for create_event tool
 ```
 
 ## Pull Request Process

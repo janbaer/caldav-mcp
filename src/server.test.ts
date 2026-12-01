@@ -38,16 +38,16 @@ describe("createServer", () => {
 		const { tools } = await mcpClient.listTools();
 
 		expect(tools.map((tool) => tool.name).sort()).toEqual([
-			"complete-todo",
-			"create-event",
-			"create-todo",
-			"delete-event",
-			"delete-todo",
-			"list-calendars",
-			"list-events",
-			"list-todos",
-			"update-event",
-			"update-todo",
+			"complete_todo",
+			"create_event",
+			"create_todo",
+			"delete_event",
+			"delete_todo",
+			"list_calendars",
+			"list_events",
+			"list_todos",
+			"update_event",
+			"update_todo",
 		]);
 	});
 
@@ -70,19 +70,19 @@ describe("createServer", () => {
 				properties: Record<string, Record<string, unknown>>;
 			};
 		const fields = [
-			schema("create-event").properties.start,
-			schema("create-event").properties.end,
-			schema("create-event").properties.recurrenceRule.properties,
-			schema("update-event").properties.start,
-			schema("update-event").properties.end,
-			schema("update-event").properties.recurrenceRule.properties,
-			schema("create-todo").properties.due,
-			schema("create-todo").properties.reminderAt,
-			schema("create-todo").properties.start,
-			schema("update-todo").properties.due,
-			schema("update-todo").properties.start,
-			schema("list-todos").properties.due_after,
-			schema("list-todos").properties.due_before,
+			schema("create_event").properties.start,
+			schema("create_event").properties.end,
+			schema("create_event").properties.recurrenceRule.properties,
+			schema("update_event").properties.start,
+			schema("update_event").properties.end,
+			schema("update_event").properties.recurrenceRule.properties,
+			schema("create_todo").properties.due,
+			schema("create_todo").properties.reminderAt,
+			schema("create_todo").properties.start,
+			schema("update_todo").properties.due,
+			schema("update_todo").properties.start,
+			schema("list_todos").properties.due_after,
+			schema("list_todos").properties.due_before,
 		].map((field) =>
 			"until" in field ? (field.until as Record<string, unknown>) : field
 		);
@@ -103,7 +103,7 @@ describe("createServer", () => {
 				start: "2026-05-01T09:00:00",
 				summary: "Dentist",
 			},
-			name: "create-event",
+			name: "create_event",
 		});
 
 		expect(result.isError).toBe(true);

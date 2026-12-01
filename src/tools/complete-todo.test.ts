@@ -23,7 +23,7 @@ function makeServer() {
 	const originalRegisterTool = server.registerTool.bind(server);
 	server.registerTool = vi.fn(
 		(name: string, config: unknown, handler: ToolHandler) => {
-			if (name === "complete-todo") {
+			if (name === "complete_todo") {
 				toolHandler = handler;
 			}
 			return originalRegisterTool(name, config, handler);

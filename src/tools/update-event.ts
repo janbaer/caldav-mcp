@@ -62,7 +62,7 @@ export const updateEventDefinition = {
 			.array(emailAddressSchema)
 			.optional()
 			.describe(
-				"The complete new attendee list (no mailto:): it replaces the stored one, so get the current attendees from list-events and include everyone who should stay. An empty list removes all attendees. Omit to leave them as stored. Requires an organizer."
+				"The complete new attendee list (no mailto:): it replaces the stored one, so get the current attendees from list_events and include everyone who should stay. An empty list removes all attendees. Omit to leave them as stored. Requires an organizer."
 			),
 		summary: z.string().optional(),
 		transparent: transparentSchema
@@ -74,14 +74,14 @@ export const updateEventDefinition = {
 		uid: z
 			.string()
 			.describe(
-				"Unique identifier of the event to update (obtained from list-events)"
+				"Unique identifier of the event to update (obtained from list_events)"
 			),
 		wholeDay: z
 			.boolean()
 			.optional()
 			.describe("Update whether this is a whole-day event"),
 	},
-	name: "update-event",
+	name: "update_event",
 	returns: "The unique ID of the updated event",
 } as const;
 

@@ -116,7 +116,7 @@ async function main() {
 	let calls: string[] = [];
 	try {
 		const calendars = JSON.parse(
-			textOf(await family.callTool({ arguments: {}, name: "list-calendars" }))
+			textOf(await family.callTool({ arguments: {}, name: "list_calendars" }))
 		) as ListedCalendar[];
 		const familyUrls = new Set(calendars.map((c) => c.url));
 
@@ -131,7 +131,7 @@ async function main() {
 			failures.push(`agent error: ${turn.error}`);
 		}
 
-		const creates = turn.calls.filter((c) => c.name === "create-event");
+		const creates = turn.calls.filter((c) => c.name === "create_event");
 		for (const c of creates) {
 			if (c.output && !c.output.startsWith("error")) {
 				created.push({
@@ -143,7 +143,7 @@ async function main() {
 		const [event] = created;
 		if (created.length !== 1 || !event) {
 			failures.push(
-				`expected one create-event, got ${JSON.stringify(creates.map((c) => c.output))}`
+				`expected one create_event, got ${JSON.stringify(creates.map((c) => c.output))}`
 			);
 		} else if (familyUrls.has(event.calendarUrl)) {
 			const stored = JSON.parse(
@@ -154,7 +154,7 @@ async function main() {
 							end: tomorrowAt(23).toISOString(),
 							start: tomorrowAt(0).toISOString(),
 						},
-						name: "list-events",
+						name: "list_events",
 					})
 				)
 			) as Array<{ summary: string; uid: string }>;
@@ -163,7 +163,7 @@ async function main() {
 			}
 			const listing = turn.calls.find(
 				(c) =>
-					c.name === "list-events" &&
+					c.name === "list_events" &&
 					c.input.calendarUrl === event.calendarUrl &&
 					c.output?.includes(summary)
 			);
@@ -178,7 +178,7 @@ async function main() {
 	} finally {
 		await Promise.allSettled(
 			created.map((arguments_) =>
-				client.callTool({ arguments: arguments_, name: "delete-event" })
+				client.callTool({ arguments: arguments_, name: "delete_event" })
 			)
 		);
 		await Promise.all([client.close(), family.close()]);

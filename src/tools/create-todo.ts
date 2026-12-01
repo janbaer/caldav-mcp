@@ -34,7 +34,7 @@ export const createTodoDefinition = {
 			.describe("Defaults to NEEDS-ACTION when omitted"),
 		summary: z.string(),
 	},
-	name: "create-todo",
+	name: "create_todo",
 	returns: "The unique ID of the created todo",
 } as const;
 

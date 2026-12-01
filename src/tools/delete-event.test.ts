@@ -25,7 +25,7 @@ describe("registerDeleteEvent", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "delete-event") {
+				if (name === "delete_event") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -70,7 +70,7 @@ describe("registerDeleteEvent", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "delete-event") {
+				if (name === "delete_event") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);
@@ -118,7 +118,7 @@ describe("registerDeleteEvent", () => {
 		const originalRegisterTool = server.registerTool.bind(server);
 		server.registerTool = vi.fn(
 			(name: string, config: unknown, handler: ToolHandler) => {
-				if (name === "delete-event") {
+				if (name === "delete_event") {
 					toolHandler = handler;
 				}
 				return originalRegisterTool(name, config, handler);

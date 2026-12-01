@@ -28,7 +28,7 @@ export const listEventsDefinition = {
 			})
 			.describe("Start date (ISO 8601)"),
 	},
-	name: "list-events",
+	name: "list_events",
 	returns:
 		"A list of events that fall within the given timeframe, each containing `uid`, `summary`, `start`, `end`, and optionally `description`, `location`, `organizer` (email), `attendees` (emails), `alarms` (each with `action` and `trigger`, e.g. `-PT30M`) and `transparent` (true when the event is marked free)",
 } as const;

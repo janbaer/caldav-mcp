@@ -16,9 +16,9 @@ export const completeTodoDefinition = {
 		calendarUrl: z.string(),
 		uid: z
 			.string()
-			.describe("Unique identifier of the todo to complete (from list-todos)"),
+			.describe("Unique identifier of the todo to complete (from list_todos)"),
 	},
-	name: "complete-todo",
+	name: "complete_todo",
 	returns: "The unique ID of the completed todo",
 } as const;
 

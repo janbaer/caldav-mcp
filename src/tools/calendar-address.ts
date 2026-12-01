@@ -23,7 +23,7 @@ export const emailAddressSchema = z
 	.string()
 	.refine((value) => ADDRESS.test(value), { message: ADDRESS_MESSAGE });
 
-// update-event takes "" to remove the stored organizer.
+// update_event takes "" to remove the stored organizer.
 export const emailAddressOrEmptySchema = z
 	.string()
 	.refine((value) => ADDRESS_OR_EMPTY.test(value), {
