@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/langmail/caldav-mcp/compare/v1.0.2...v1.0.3) (2026-12-02)
+
+### Bug Fixes
+
+* accept calendar URLs only on the configured CalDAV server ([#227](https://github.com/langmail/caldav-mcp/issues/227)) ([ec67f7f](https://github.com/langmail/caldav-mcp/commit/ec67f7f170386209ad670f7ab7df7c84a798c0ee))
+
 ## [1.0.2](https://github.com/langmail/caldav-mcp/compare/v1.0.1...v1.0.2) (2026-12-02)
 
 ### Bug Fixes
