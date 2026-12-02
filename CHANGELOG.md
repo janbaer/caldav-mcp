@@ -1,3 +1,15 @@
+# [2.0.0](https://github.com/langmail/caldav-mcp/compare/v1.0.3...v2.0.0) (2026-12-02)
+
+### Features
+
+* expand recurring events into their occurrences ([#94](https://github.com/langmail/caldav-mcp/issues/94)) ([27b9942](https://github.com/langmail/caldav-mcp/commit/27b9942d38c85b6b188ba0fa0d8d6e7bd672443e))
+
+### BREAKING CHANGES
+
+* list_events returns one entry per occurrence of a
+  recurring series, so several entries can share a uid, each occurrence
+  carries `recurring: true`, and entries are sorted by start.
+
 ## [1.0.3](https://github.com/langmail/caldav-mcp/compare/v1.0.2...v1.0.3) (2026-12-02)
 
 ### Bug Fixes

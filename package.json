@@ -1,6 +1,6 @@
 {
 	"name": "caldav-mcp",
-	"version": "1.0.3",
+	"version": "2.0.0",
 	"description": "An MCP server that gives your AI agent the events and tasks of any CalDAV calendar.",
 	"homepage": "https://github.com/langmail/caldav-mcp#readme",
 	"bugs": {
