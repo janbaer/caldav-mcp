@@ -1,7 +1,7 @@
 # Runs caldav-mcp with the Streamable HTTP transport (--http).
 # MCP_AUTH_TOKEN is required: the container listens on all interfaces.
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --ignore-scripts skips `prepare` (lefthook), which the image doesn't need.
@@ -10,7 +10,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 # No MCP_PORT here: the server defaults to 3000 and falls back to PORT,
 # which platforms like Cloud Run and Heroku set.
