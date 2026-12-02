@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import ICAL from "ical.js";
 import type { Event } from "ts-caldav";
 import { CalDAVClient } from "ts-caldav";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +52,57 @@ function makeServer() {
 		}
 	) as typeof server.registerTool;
 	return { getHandler: () => toolHandler, server };
+}
+
+function multistatus(ics: string): string {
+	return `<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
+	<d:response>
+		<d:href>/f/test-calendar/event-123.ics</d:href>
+		<d:propstat>
+			<d:prop>
+				<d:getetag>"abc123"</d:getetag>
+				<cal:calendar-data>${ics}</cal:calendar-data>
+			</d:prop>
+			<d:status>HTTP/1.1 200 OK</d:status>
+		</d:propstat>
+	</d:response>
+</d:multistatus>`;
+}
+
+// Runs update_event through ts-caldav's own reader and writer, with only the
+// HTTP calls stubbed, and returns the one resource it writes.
+async function writtenBy(
+	storedIcs: string,
+	args: Omit<Parameters<ToolHandler>[0], "calendarUrl" | "uid">
+): Promise<string> {
+	const client = new CalDAVClient({
+		auth: { password: "secret", type: "basic", username: "user" },
+		baseUrl: "https://caldav.example.com",
+	});
+	vi.spyOn(client, "report").mockResolvedValue(multistatus(storedIcs));
+	vi.spyOn(client, "getCtag").mockResolvedValue("ctag");
+	const put = vi
+		.spyOn(client, "mkIcsPut")
+		.mockResolvedValue({ data: "", headers: {}, status: 204 });
+
+	const { server, getHandler } = makeServer();
+	registerUpdateEvent(singleAccount(client), server);
+	const handler = getHandler();
+	if (!handler) {
+		throw new Error("handler not registered");
+	}
+	await handler({
+		calendarUrl: "/f/test-calendar/",
+		uid: "event-123",
+		...args,
+	});
+
+	const [written, ...more] = put.mock.calls.map((call) => call[1]);
+	if (written === undefined || more.length > 0) {
+		throw new Error(`expected one write, got ${put.mock.calls.length}`);
+	}
+	return written;
 }
 
 describe("registerUpdateEvent", () => {
@@ -754,8 +806,7 @@ describe("registerUpdateEvent organizer and attendees", () => {
 	});
 });
 
-// Runs ts-caldav's own reader and writer, with only the HTTP calls stubbed, so
-// the alarms go through the same round trip as against a server.
+// The alarms go through the same round trip as against a server.
 describe("registerUpdateEvent alarm round trip", () => {
 	function eventIcs(alarms: string): string {
 		return [
@@ -774,50 +825,8 @@ describe("registerUpdateEvent alarm round trip", () => {
 		].join("\r\n");
 	}
 
-	function multistatus(ics: string): string {
-		return `<?xml version="1.0" encoding="utf-8"?>
-<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
-	<d:response>
-		<d:href>/f/test-calendar/event-123.ics</d:href>
-		<d:propstat>
-			<d:prop>
-				<d:getetag>"abc123"</d:getetag>
-				<cal:calendar-data>${ics}</cal:calendar-data>
-			</d:prop>
-			<d:status>HTTP/1.1 200 OK</d:status>
-		</d:propstat>
-	</d:response>
-</d:multistatus>`;
-	}
-
-	async function updateSummaryOf(storedIcs: string): Promise<string> {
-		const client = new CalDAVClient({
-			auth: { password: "secret", type: "basic", username: "user" },
-			baseUrl: "https://caldav.example.com",
-		});
-		vi.spyOn(client, "report").mockResolvedValue(multistatus(storedIcs));
-		vi.spyOn(client, "getCtag").mockResolvedValue("ctag");
-		const put = vi
-			.spyOn(client, "mkIcsPut")
-			.mockResolvedValue({ data: "", headers: {}, status: 204 });
-
-		const { server, getHandler } = makeServer();
-		registerUpdateEvent(singleAccount(client), server);
-		const handler = getHandler();
-		if (!handler) {
-			throw new Error("handler not registered");
-		}
-		await handler({
-			calendarUrl: "/f/test-calendar/",
-			summary: "Updated summary",
-			uid: "event-123",
-		});
-
-		const written = put.mock.calls[0]?.[1];
-		if (written === undefined) {
-			throw new Error("event not written");
-		}
-		return written;
+	function updateSummaryOf(storedIcs: string): Promise<string> {
+		return writtenBy(storedIcs, { summary: "Updated summary" });
 	}
 
 	it("keeps an alarm with an absolute trigger time", async () => {
@@ -856,5 +865,157 @@ describe("registerUpdateEvent alarm round trip", () => {
 
 		expect(written).toContain("TRIGGER:-PT15M");
 		expect(written).toContain("TRIGGER:P1D");
+	});
+});
+
+// A recurring series stored with overrides (VEVENTs with a RECURRENCE-ID) in
+// the same resource, in either order (issue #229).
+describe("registerUpdateEvent on a series with overrides", () => {
+	const master = [
+		"BEGIN:VEVENT",
+		"UID:event-123",
+		"DTSTAMP:20261120T100000Z",
+		"DTSTART:20261201T090000Z",
+		"DTEND:20261201T100000Z",
+		"RRULE:FREQ=WEEKLY;COUNT=5",
+		"SUMMARY:Weekly sync",
+		"LOCATION:Room 1",
+		"END:VEVENT",
+	];
+	// Moved to 11:00, otherwise as the series.
+	const inherited = [
+		"BEGIN:VEVENT",
+		"UID:event-123",
+		"DTSTAMP:20261120T100000Z",
+		"RECURRENCE-ID:20261208T090000Z",
+		"DTSTART:20261208T110000Z",
+		"DTEND:20261208T120000Z",
+		"SUMMARY:Weekly sync",
+		"LOCATION:Room 1",
+		"END:VEVENT",
+	];
+	// Renamed on purpose.
+	const own = [
+		"BEGIN:VEVENT",
+		"UID:event-123",
+		"DTSTAMP:20261120T100000Z",
+		"RECURRENCE-ID:20261215T090000Z",
+		"DTSTART:20261215T090000Z",
+		"DTEND:20261215T100000Z",
+		"SUMMARY:Planning instead",
+		"LOCATION:Room 1",
+		"END:VEVENT",
+	];
+
+	function resource(...vevents: string[][]): string {
+		return [
+			"BEGIN:VCALENDAR",
+			"VERSION:2.0",
+			"PRODID:-//Example Corp//Calendar//EN",
+			...vevents.flat(),
+			"END:VCALENDAR",
+		].join("\r\n");
+	}
+
+	// The written VEVENTs by RECURRENCE-ID ("master" for the one without).
+	async function componentsAfter(
+		storedIcs: string,
+		args: Omit<Parameters<ToolHandler>[0], "calendarUrl" | "uid">
+	): Promise<Record<string, ICAL.Component>> {
+		const written = await writtenBy(storedIcs, args);
+		const vcalendar = new ICAL.Component(ICAL.parse(written));
+		return Object.fromEntries(
+			vcalendar
+				.getAllSubcomponents("vevent")
+				.map((vevent) => [
+					vevent.getFirstPropertyValue("recurrence-id")?.toString() ?? "master",
+					vevent,
+				])
+		);
+	}
+
+	const text = (vevent: ICAL.Component | undefined, name: string) =>
+		vevent?.getFirstPropertyValue(name)?.toString();
+
+	it.each([
+		["the override first", resource(inherited, own, master)],
+		["the master first", resource(master, inherited, own)],
+	])(
+		"renames the series with %s, and the overrides that showed its name",
+		async (_order, stored) => {
+			const vevents = await componentsAfter(stored, { summary: "Team sync" });
+
+			expect(text(vevents.master, "summary")).toBe("Team sync");
+			expect(text(vevents["2026-12-08T09:00:00Z"], "summary")).toBe(
+				"Team sync"
+			);
+			expect(text(vevents["2026-12-15T09:00:00Z"], "summary")).toBe(
+				"Planning instead"
+			);
+		}
+	);
+
+	it("copies other changed fields onto overrides that had the series' value", async () => {
+		const vevents = await componentsAfter(resource(own, master), {
+			location: "Room 2",
+			reminderBefore: "PT15M",
+			transparent: true,
+		});
+
+		for (const vevent of [vevents.master, vevents["2026-12-15T09:00:00Z"]]) {
+			expect(text(vevent, "location")).toBe("Room 2");
+			expect(text(vevent, "transp")).toBe("TRANSPARENT");
+			expect(
+				vevent
+					?.getAllSubcomponents("valarm")
+					.map((valarm) => text(valarm, "trigger"))
+			).toEqual(["-PT15M"]);
+		}
+		expect(text(vevents["2026-12-15T09:00:00Z"], "summary")).toBe(
+			"Planning instead"
+		);
+	});
+
+	it("moves the series but never an override's times or RECURRENCE-ID", async () => {
+		const vevents = await componentsAfter(resource(inherited, master), {
+			end: "2026-12-01T09:00:00Z",
+			recurrenceRule: { count: 3, freq: "WEEKLY" },
+			start: "2026-12-01T08:00:00Z",
+			summary: "Team sync",
+		});
+
+		expect(text(vevents.master, "dtstart")).toBe("2026-12-01T08:00:00Z");
+		const override = vevents["2026-12-08T09:00:00Z"];
+		expect(text(override, "dtstart")).toBe("2026-12-08T11:00:00Z");
+		expect(text(override, "dtend")).toBe("2026-12-08T12:00:00Z");
+		expect(override?.hasProperty("rrule")).toBe(false);
+		expect(text(override, "summary")).toBe("Team sync");
+	});
+
+	it("keeps a series' RRULE whose UNTIL is in extended form", async () => {
+		const extended = master.map((line) =>
+			line.startsWith("RRULE:")
+				? "RRULE:FREQ=WEEKLY;UNTIL=2026-12-31T23:59:59Z"
+				: line
+		);
+		const vevents = await componentsAfter(resource(inherited, extended), {
+			summary: "Team sync",
+		});
+
+		expect(text(vevents.master, "rrule")).toBe(
+			"FREQ=WEEKLY;UNTIL=20261231T235959Z"
+		);
+		expect(text(vevents["2026-12-08T09:00:00Z"], "summary")).toBe("Team sync");
+	});
+
+	it("updates a resource that holds only overrides as before", async () => {
+		const vevents = await componentsAfter(resource(inherited, own), {
+			summary: "Team sync",
+		});
+
+		expect(text(vevents["2026-12-08T09:00:00Z"], "summary")).toBe("Team sync");
+		expect(text(vevents["2026-12-15T09:00:00Z"], "summary")).toBe(
+			"Planning instead"
+		);
 	});
 });

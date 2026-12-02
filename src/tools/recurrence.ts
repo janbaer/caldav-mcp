@@ -39,7 +39,7 @@ interface UntilParts {
 	utc?: string;
 }
 
-function normalizeUntil(ics: string): string {
+export function normalizeUntil(ics: string): string {
 	if (!ics.includes("UNTIL=")) {
 		return ics;
 	}

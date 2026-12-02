@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Alarm } from "ts-caldav";
 import { z } from "zod";
 import type { Accounts } from "../accounts.js";
 import { hrefFor } from "./caldav-href.js";
@@ -18,6 +19,8 @@ import {
 import type { RecurrenceRuleInput } from "./recurrence-rule.js";
 import { recurrenceRuleSchema, toRecurrenceRule } from "./recurrence-rule.js";
 import { writableAlarms } from "./reminder.js";
+import type { SeriesChange } from "./series-overrides.js";
+import { inheritToOverrides } from "./series-overrides.js";
 import {
 	carryOverWholeDayDates,
 	eventEndSchema,
@@ -128,6 +131,34 @@ function nextCustomFields(
 	return updatedCustomFields(scheduled, transparent) ?? scheduled;
 }
 
+// What this call changes on the series, for the overrides that showed the
+// master's old value (`inheritToOverrides`). Times and the recurrence rule
+// stay with each override.
+function seriesChange(
+	args: UpdateEventInput,
+	alarms: Alarm[] | undefined,
+	customFields: CustomFields | undefined
+): SeriesChange {
+	const { summary, description, location, reminderBefore } = args;
+	const changedCustom = [
+		args.organizer !== undefined && "organizer",
+		args.attendees !== undefined && "attendee",
+		args.transparent !== undefined && "transp",
+	].filter((name) => name !== false);
+	return {
+		...(summary !== undefined && { summary }),
+		...(description !== undefined && { description }),
+		...(location !== undefined && { location }),
+		...(reminderBefore !== undefined && { alarms }),
+		...(customFields !== undefined &&
+			changedCustom.length > 0 && {
+				customFields: Object.fromEntries(
+					changedCustom.map((name) => [name, customFields[name]])
+				),
+			}),
+	};
+}
+
 export function registerUpdateEvent(accounts: Accounts, server: McpServer) {
 	server.registerTool(
 		updateEventDefinition.name,
@@ -156,7 +187,12 @@ export function registerUpdateEvent(accounts: Accounts, server: McpServer) {
 
 			const href = hrefFor(calendarUrl, uid);
 
-			const [existing] = await client.getEventsByHref(calendarUrl, [href]);
+			// A recurring series' resource also holds its overrides (VEVENTs with
+			// a RECURRENCE-ID), in any order. `uid` names the series, so the master
+			// is the one to update; a resource with only an override (an
+			// invitation to one occurrence) updates that one, as before.
+			const events = await client.getEventsByHref(calendarUrl, [href]);
+			const existing = events.find((event) => !event.recurrenceId) ?? events[0];
 			if (!existing) {
 				throw new Error(`Event not found: ${uid}`);
 			}
@@ -172,6 +208,12 @@ export function registerUpdateEvent(accounts: Accounts, server: McpServer) {
 				organizer,
 				attendees,
 				transparent
+			);
+
+			const ics = inheritToOverrides(
+				events,
+				existing,
+				seriesChange(args, alarms, customFields)
 			);
 
 			const updated = await client.updateEvent(calendarUrl, {
@@ -194,6 +236,7 @@ export function registerUpdateEvent(accounts: Accounts, server: McpServer) {
 				}),
 				...(alarms !== undefined && { alarms }),
 				...(customFields !== undefined && { customFields }),
+				...(ics !== undefined && { ics }),
 			});
 
 			return {
