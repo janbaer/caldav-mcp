@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/langmail/caldav-mcp/compare/v1.0.1...v1.0.2) (2026-12-02)
+
+### Bug Fixes
+
+* stop whole-day events reading as the day before ([#100](https://github.com/langmail/caldav-mcp/issues/100)) ([fb143a8](https://github.com/langmail/caldav-mcp/commit/fb143a82f56d99937164df4743b74c4f9f9ea1e5))
+
 ## [1.0.1](https://github.com/langmail/caldav-mcp/compare/v1.0.0...v1.0.1) (2026-12-01)
 
 ### Bug Fixes
