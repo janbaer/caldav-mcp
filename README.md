@@ -211,7 +211,7 @@ Returns:
 
 ### list_events
 
-List all events between start and end date in the calendar specified by its URL. A whole-day event has `wholeDay: true` and plain calendar dates (`YYYY-MM-DD`) as `start` and `end`; `end` is the last day the event covers (inclusive, not the exclusive iCalendar DTEND). These dates can be passed to create_event and update_event as they are, together with `wholeDay: true`. Every other event has ISO 8601 instants.
+List all events between start and end date in the calendar specified by its URL. A whole-day event has `wholeDay: true` and plain calendar dates (`YYYY-MM-DD`) as `start` and `end`; `end` is the last day the event covers (inclusive, not the exclusive iCalendar DTEND). These dates can be passed to create_event and update_event as they are, together with `wholeDay: true`. Every other event has ISO 8601 instants. A recurring series is listed once per occurrence in the timeframe, each with `recurring: true`, its own `start` and `end`, and the series' `uid`. update_event and delete_event act on that `uid`, so they change or remove the whole series, not one occurrence, and an occurrence's dates passed to update_event become the start of the whole series.
 
 Parameters:
 
@@ -221,7 +221,7 @@ Parameters:
 
 Returns:
 
-- A list of events that fall within the given timeframe, each containing `uid`, `summary`, `start`, `end`, and optionally `description`, `location`, `organizer` (email), `attendees` (emails), `alarms` (each with `action` and `trigger`, e.g. `-PT30M`) and `transparent` (true when the event is marked free). A whole-day event also carries `wholeDay: true`, and its `start` and `end` are plain calendar dates (`YYYY-MM-DD`) with `end` being the last day covered.
+- A list of events that fall within the given timeframe, each containing `uid`, `summary`, `start`, `end`, and optionally `description`, `location`, `organizer` (email), `attendees` (emails), `alarms` (each with `action` and `trigger`, e.g. `-PT30M`) and `transparent` (true when the event is marked free). A whole-day event also carries `wholeDay: true`, and its `start` and `end` are plain calendar dates (`YYYY-MM-DD`) with `end` being the last day covered. An occurrence of a recurring series carries `recurring: true`, so several entries can share a `uid`; entries are sorted by `start`.
 
 ### create_event
 
@@ -255,7 +255,7 @@ Returns:
 
 ### update_event
 
-Updates an existing event in the calendar specified by its URL. Only provided fields are changed. For a one-day full-day event, set `wholeDay` to true and set `start` and `end` to the same calendar day. Any update of an event with attendees rewrites them as bare addresses, dropping their names and replies (accepted/declined).
+Updates an existing event in the calendar specified by its URL. Only provided fields are changed. For a one-day full-day event, set `wholeDay` to true and set `start` and `end` to the same calendar day. Any update of an event with attendees rewrites them as bare addresses, dropping their names and replies (accepted/declined). For a recurring event (`recurring: true` in list_events) the uid names the whole series: the change applies to every occurrence, and a new `start` or `end` moves the series' first occurrence, so passing one occurrence's dates from list_events drops every earlier occurrence.
 
 Parameters:
 
@@ -286,7 +286,7 @@ Returns:
 
 ### delete_event
 
-Deletes an event in the calendar specified by its URL
+Deletes an event in the calendar specified by its URL. For a recurring event (`recurring: true` in list_events) the uid names the whole series, so every occurrence is deleted, not only the one listed.
 
 Parameters:
 

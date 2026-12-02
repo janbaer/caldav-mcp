@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CalDAVClient } from "ts-caldav";
+import { CalDAVClient } from "ts-caldav";
 import { describe, expect, it, vi } from "vitest";
 import { singleAccount } from "../accounts.js";
 import { registerListEvents } from "./list-events.js";
@@ -70,6 +70,7 @@ describe("registerListEvents", () => {
 		expect(events[0]).toHaveProperty("summary", "Test Event");
 		expect(events[1]).toHaveProperty("uid", "event-456");
 		expect(events[1]).toHaveProperty("summary", "Another Event");
+		expect(events[0]).not.toHaveProperty("recurring");
 	});
 
 	it("includes description and location when present, omits them when absent", async () => {
@@ -338,5 +339,101 @@ describe("registerListEvents", () => {
 		expect(extras.transparent).toBe(true);
 		expect(plain).not.toHaveProperty("alarms");
 		expect(plain).not.toHaveProperty("transparent");
+	});
+});
+
+// Runs ts-caldav's own reader, with only the HTTP call stubbed, so the
+// series arrives the way a server that does not expand sends it.
+describe("registerListEvents with a recurring series", () => {
+	const weeklyAllDay = [
+		"BEGIN:VCALENDAR",
+		"VERSION:2.0",
+		"PRODID:-//Example Corp//Calendar//EN",
+		"BEGIN:VEVENT",
+		"UID:series-1",
+		"DTSTAMP:20260101T000000Z",
+		"DTSTART;VALUE=DATE:20240105",
+		"DTEND;VALUE=DATE:20240106",
+		"RRULE:FREQ=WEEKLY",
+		"SUMMARY:Cleaning day",
+		"END:VEVENT",
+		"END:VCALENDAR",
+	].join("\r\n");
+
+	async function listWeek(start: string, end: string) {
+		const client = new CalDAVClient({
+			auth: { password: "secret", type: "basic", username: "user" },
+			baseUrl: "https://caldav.example.com",
+		});
+		const report = vi
+			.spyOn(client, "report")
+			.mockResolvedValue(`<?xml version="1.0" encoding="utf-8"?>
+<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav">
+	<d:response>
+		<d:href>/f/test-calendar/series-1.ics</d:href>
+		<d:propstat>
+			<d:prop>
+				<d:getetag>"abc123"</d:getetag>
+				<cal:calendar-data>${weeklyAllDay}</cal:calendar-data>
+			</d:prop>
+			<d:status>HTTP/1.1 200 OK</d:status>
+		</d:propstat>
+	</d:response>
+</d:multistatus>`);
+
+		let toolHandler: ToolHandler | null = null;
+		const server = new McpServer({ name: "test-server", version: "0.1.0" });
+		const originalRegisterTool = server.registerTool.bind(server);
+		server.registerTool = vi.fn(
+			(name: string, config: unknown, handler: ToolHandler) => {
+				if (name === "list_events") {
+					toolHandler = handler;
+				}
+				return originalRegisterTool(name, config, handler);
+			}
+		) as typeof server.registerTool;
+		registerListEvents(singleAccount(client), server);
+		if (!toolHandler) {
+			throw new Error("handler not registered");
+		}
+		const result = await (toolHandler as ToolHandler)({
+			calendarUrl: "/f/test-calendar/",
+			end,
+			start,
+		});
+		return { events: JSON.parse(result.content[0].text), report };
+	}
+
+	it("lists each occurrence in the window instead of the first one", async () => {
+		const { events } = await listWeek(
+			"2026-08-01T00:00:00+02:00",
+			"2026-08-15T00:00:00+02:00"
+		);
+		expect(events).toEqual([
+			{
+				end: "2026-08-07",
+				recurring: true,
+				start: "2026-08-07",
+				summary: "Cleaning day",
+				uid: "series-1",
+				wholeDay: true,
+			},
+			{
+				end: "2026-08-14",
+				recurring: true,
+				start: "2026-08-14",
+				summary: "Cleaning day",
+				uid: "series-1",
+				wholeDay: true,
+			},
+		]);
+	});
+
+	it("does not ask the server to expand recurring events", async () => {
+		const { report } = await listWeek(
+			"2026-08-01T00:00:00+02:00",
+			"2026-08-15T00:00:00+02:00"
+		);
+		expect(report.mock.calls[0]?.[1]).not.toContain("expand");
 	});
 });

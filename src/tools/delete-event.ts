@@ -9,7 +9,8 @@ interface DeleteEventInput {
 }
 
 export const deleteEventDefinition = {
-	description: "Deletes an event in the calendar specified by its URL",
+	description:
+		"Deletes an event in the calendar specified by its URL. For a recurring event (`recurring: true` in list_events) the uid names the whole series, so every occurrence is deleted, not only the one listed.",
 	inputSchema: {
 		calendarUrl: z.string(),
 		uid: z

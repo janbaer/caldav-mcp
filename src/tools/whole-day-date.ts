@@ -146,7 +146,7 @@ export function toEventDate(
  * the event covers, which is also what create_event and update_event take as
  * `end`.
  */
-export function wholeDaySpan(event: Event) {
+export function wholeDaySpan(event: Pick<Event, "end" | "start">) {
 	const end = event.end as Date | undefined;
 	const first = localDayToWholeDayDate(event.start);
 	const last = end ? inclusiveEndToWholeDayDate(end, event.start) : first;

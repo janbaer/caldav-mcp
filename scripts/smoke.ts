@@ -708,13 +708,47 @@ async function runSmoke(client: Client) {
 	);
 	log("created recurring event", recurUid);
 
-	unwrapText(
-		await client.callTool({
-			arguments: { calendarUrl, uid: recurUid },
-			name: "delete_event",
-		})
-	);
-	log("deleted recurring event");
+	try {
+		// A window after the first occurrence: a server that does not expand
+		// returns the master, which list_events has to expand into the second
+		// and third occurrence.
+		const day = 24 * 60 * 60 * 1000;
+		const occurrences = (
+			JSON.parse(
+				unwrapText(
+					await client.callTool({
+						arguments: {
+							calendarUrl,
+							end: new Date(recurStart.getTime() + 4 * day).toISOString(),
+							start: new Date(recurEnd.getTime() + 60_000).toISOString(),
+						},
+						name: "list_events",
+					})
+				)
+			) as Array<{ uid: string; start: string; recurring?: boolean }>
+		).filter((e) => e.uid === recurUid);
+		const starts = occurrences.map((e) => new Date(e.start).getTime());
+		// iCalendar stores whole seconds.
+		const first = Math.floor(recurStart.getTime() / 1000) * 1000;
+		const expected = [1, 2].map((n) => first + n * day);
+		if (
+			JSON.stringify(starts) !== JSON.stringify(expected) ||
+			!occurrences.every((e) => e.recurring === true)
+		) {
+			throw new Error(
+				`Recurring event occurrences mismatch: ${JSON.stringify(occurrences)}`
+			);
+		}
+		log("listed recurring event occurrences", occurrences.length);
+	} finally {
+		unwrapText(
+			await client.callTool({
+				arguments: { calendarUrl, uid: recurUid },
+				name: "delete_event",
+			})
+		);
+		log("deleted recurring event");
+	}
 
 	await smokeWholeDayEvents(client, calendarUrl);
 	await smokeTodos(client, calendars);
