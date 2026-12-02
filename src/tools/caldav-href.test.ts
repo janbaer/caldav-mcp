@@ -64,13 +64,15 @@ describe("toCalendarPath", () => {
 		expect(toCalendarPath(calendarPath, baseUrl)).toBe(calendarPath);
 	});
 
-	it("leaves a URL on another origin untouched", () => {
+	it("rejects a URL on another origin", () => {
 		for (const url of [
 			"https://other.example.com/cal/",
 			"http://cloud.example.com/cal/",
 			"https://cloud.example.com:8443/cal/",
 		]) {
-			expect(toCalendarPath(url, baseUrl)).toBe(url);
+			expect(() => toCalendarPath(url, baseUrl)).toThrow(
+				"not on the configured CalDAV server"
+			);
 		}
 	});
 

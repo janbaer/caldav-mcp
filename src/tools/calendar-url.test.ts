@@ -111,12 +111,11 @@ describe("calendarUrl handling", () => {
 	);
 
 	it.each(tools)(
-		"%s leaves a URL on another server untouched",
+		"%s rejects a URL on another server",
 		async (_name, register, args) => {
-			const foreign = "https://other.example.com/cal/";
-			const calls = await callsFor(register, args, foreign);
-
-			expect(JSON.stringify(calls)).toContain(foreign);
+			await expect(
+				callsFor(register, args, "https://other.example.com/cal/")
+			).rejects.toThrow("not on the configured CalDAV server");
 		}
 	);
 });

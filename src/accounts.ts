@@ -21,6 +21,10 @@ function absolute(url: string, client: CalDAVClient): string {
 	return toAbsoluteUrl(url, client.baseUrl);
 }
 
+function calendarPath(url: string, client: CalDAVClient): string {
+	return toCalendarPath(url, client.baseUrl, client.calendarHome);
+}
+
 /**
  * The configured CalDAV accounts. With one account every calendar URL goes to
  * its client as before. With several, a calendar URL goes to the first
@@ -85,7 +89,7 @@ export class Accounts {
 		const [only] = this.#accounts;
 		if (this.#accounts.length === 1 && only) {
 			return {
-				calendarUrl: toCalendarPath(calendarUrl, only.client.baseUrl),
+				calendarUrl: calendarPath(calendarUrl, only.client),
 				client: only.client,
 			};
 		}
@@ -99,7 +103,7 @@ export class Accounts {
 			);
 		}
 		return {
-			calendarUrl: toCalendarPath(calendarUrl, account.client.baseUrl),
+			calendarUrl: calendarPath(calendarUrl, account.client),
 			client: account.client,
 		};
 	}
