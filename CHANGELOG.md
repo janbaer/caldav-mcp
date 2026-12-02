@@ -1,3 +1,9 @@
+## [2.0.1](https://github.com/langmail/caldav-mcp/compare/v2.0.0...v2.0.1) (2026-12-02)
+
+### Bug Fixes
+
+* update a recurring series, not the first stored occurrence ([#236](https://github.com/langmail/caldav-mcp/issues/236)) ([0e2f65a](https://github.com/langmail/caldav-mcp/commit/0e2f65a4ad8c4daad8b99aa5681e5962763b22d6)), closes [#229](https://github.com/langmail/caldav-mcp/issues/229)
+
 # [2.0.0](https://github.com/langmail/caldav-mcp/compare/v1.0.3...v2.0.0) (2026-12-02)
 
 ### Features
