@@ -15,11 +15,15 @@ import {
 	updatedAlarms,
 	updatedCustomFields,
 } from "./event-extras.js";
-import { isoDateTime } from "./iso-datetime.js";
 import type { RecurrenceRuleInput } from "./recurrence-rule.js";
 import { recurrenceRuleSchema, toRecurrenceRule } from "./recurrence-rule.js";
 import { writableAlarms } from "./reminder.js";
-import { carryOverWholeDayDates, toWholeDayDate } from "./whole-day-date.js";
+import {
+	carryOverWholeDayDates,
+	eventEndSchema,
+	eventStartSchema,
+	toEventDate,
+} from "./whole-day-date.js";
 
 interface UpdateEventInput {
 	attendees?: string[] | undefined;
@@ -43,7 +47,7 @@ export const updateEventDefinition = {
 	inputSchema: {
 		calendarUrl: z.string(),
 		description: z.string().optional(),
-		end: isoDateTime("New end datetime").optional(),
+		end: eventEndSchema.optional(),
 		location: z.string().optional(),
 		organizer: emailAddressOrEmptySchema
 			.optional()
@@ -57,7 +61,7 @@ export const updateEventDefinition = {
 			.describe(
 				"Display reminder before the event start, as ISO 8601 duration in weeks, days, hours, minutes or seconds (e.g. P3D, PT30M). Replaces the event's existing display reminders; email and audio reminders are kept. Pass null to remove the display reminders."
 			),
-		start: isoDateTime("New start datetime").optional(),
+		start: eventStartSchema.optional(),
 		attendees: z
 			.array(emailAddressSchema)
 			.optional()
@@ -177,10 +181,10 @@ export function registerUpdateEvent(accounts: Accounts, server: McpServer) {
 				...(effectiveWholeDay && carryOverWholeDayDates(existing)),
 				...(summary !== undefined && { summary }),
 				...(start !== undefined && {
-					start: effectiveWholeDay ? toWholeDayDate(start) : new Date(start),
+					start: toEventDate(start, effectiveWholeDay),
 				}),
 				...(end !== undefined && {
-					end: effectiveWholeDay ? toWholeDayDate(end) : new Date(end),
+					end: toEventDate(end, effectiveWholeDay),
 				}),
 				...(wholeDay !== undefined && { wholeDay }),
 				...(description !== undefined && { description }),

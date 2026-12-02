@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Accounts } from "../accounts.js";
 import { readScheduling } from "./calendar-address.js";
 import { readTransparent } from "./event-extras.js";
+import { wholeDaySpan } from "./whole-day-date.js";
 
 interface ListEventsInput {
 	calendarUrl: string;
@@ -12,7 +13,7 @@ interface ListEventsInput {
 
 export const listEventsDefinition = {
 	description:
-		"List all events between start and end date in the calendar specified by its URL",
+		"List all events between start and end date in the calendar specified by its URL. A whole-day event has `wholeDay: true` and plain calendar dates (`YYYY-MM-DD`) as `start` and `end`; `end` is the last day the event covers (inclusive, not the exclusive iCalendar DTEND). These dates can be passed to create_event and update_event as they are, together with `wholeDay: true`. Every other event has ISO 8601 instants.",
 	inputSchema: {
 		calendarUrl: z.string(),
 		end: z
@@ -30,7 +31,7 @@ export const listEventsDefinition = {
 	},
 	name: "list_events",
 	returns:
-		"A list of events that fall within the given timeframe, each containing `uid`, `summary`, `start`, `end`, and optionally `description`, `location`, `organizer` (email), `attendees` (emails), `alarms` (each with `action` and `trigger`, e.g. `-PT30M`) and `transparent` (true when the event is marked free)",
+		"A list of events that fall within the given timeframe, each containing `uid`, `summary`, `start`, `end`, and optionally `description`, `location`, `organizer` (email), `attendees` (emails), `alarms` (each with `action` and `trigger`, e.g. `-PT30M`) and `transparent` (true when the event is marked free). A whole-day event also carries `wholeDay: true`, and its `start` and `end` are plain calendar dates (`YYYY-MM-DD`) with `end` being the last day covered.",
 } as const;
 
 export function registerListEvents(accounts: Accounts, server: McpServer) {
@@ -54,8 +55,9 @@ export function registerListEvents(accounts: Accounts, server: McpServer) {
 				const { organizer, attendees } = readScheduling(e.customFields);
 				const transparent = readTransparent(e.customFields);
 				return {
-					end: e.end,
-					start: e.start,
+					...(e.wholeDay === true
+						? { ...wholeDaySpan(e), wholeDay: true }
+						: { end: e.end, start: e.start }),
 					summary: e.summary,
 					uid: e.uid,
 					...(e.description && { description: e.description }),

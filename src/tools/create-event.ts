@@ -12,10 +12,13 @@ import {
 	toTransp,
 	transparentSchema,
 } from "./event-extras.js";
-import { isoDateTime } from "./iso-datetime.js";
 import type { RecurrenceRuleInput } from "./recurrence-rule.js";
 import { recurrenceRuleSchema, toRecurrenceRule } from "./recurrence-rule.js";
-import { toWholeDayDate } from "./whole-day-date.js";
+import {
+	eventEndSchema,
+	eventStartSchema,
+	toEventDate,
+} from "./whole-day-date.js";
 
 interface CreateEventInput {
 	attendees?: string[] | undefined;
@@ -38,7 +41,7 @@ export const createEventDefinition = {
 	inputSchema: {
 		calendarUrl: z.string(),
 		description: z.string().optional(),
-		end: isoDateTime("End datetime"),
+		end: eventEndSchema,
 		location: z.string().optional(),
 		organizer: emailAddressSchema
 			.optional()
@@ -51,7 +54,7 @@ export const createEventDefinition = {
 			.describe(
 				"Display reminder before the event start, as ISO 8601 duration in weeks, days, hours, minutes or seconds (e.g. P3D, PT30M)"
 			),
-		start: isoDateTime("Start datetime"),
+		start: eventStartSchema,
 		attendees: z
 			.array(emailAddressSchema)
 			.optional()
@@ -106,8 +109,8 @@ export function registerCreateEvent(accounts: Accounts, server: McpServer) {
 				customFields.transp = toTransp(transparent);
 			}
 			const event = await client.createEvent(calendarUrl, {
-				end: wholeDay ? toWholeDayDate(end) : new Date(end),
-				start: wholeDay ? toWholeDayDate(start) : new Date(start),
+				end: toEventDate(end, wholeDay),
+				start: toEventDate(start, wholeDay),
 				summary,
 				...(wholeDay !== undefined && { wholeDay }),
 				...(description !== undefined && { description }),
